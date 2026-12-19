@@ -1,0 +1,70 @@
+id: io.github.teamforeverdev.s1f
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: sonic1forever
+finish-args:
+- --share=ipc
+- --share=network
+- --socket=pulseaudio
+- --socket=x11
+- --device=dri
+- --device=input
+- --env=SDL_VIDEODRIVER=x11
+
+modules:
+
+- shared-modules/glu/glu-9.json
+- shared-modules/glew/glew.json
+
+- name: sonic
+  no-make-install: true
+  build-options:
+    cxxflags: -Wp,-U_FORTIFY_SOURCE
+  buildsystem: cmake-ninja
+  config-opts:
+  - -DRETRO_DISABLE_PLUS=on
+  - -DRETRO_ACCEPT_OLD_SYNTAX=on
+  - -DRETRO_USE_DISCORD=off
+  - -DRETRO_UPDATE_CHECKER=off
+  - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+  post-install:
+  - install -Dp -m 755 "RSDKv4+" "/app/bin/RSDKv4+"
+  - mkdir /app/share/SonicForever
+  - cp -r Mods /app/share/SonicForever/Mods
+  sources:
+  - type: git
+    url: https://github.com/prodnw/rsdkv4-plus.git
+    commit: fb9ea5bad1ddc3120f90f1edcf630a1be2d925a9
+  - type: archive
+    url: https://github.com/TeamForeverDev/Sonic1Forever/raw/5465175d619a61dd93c459d6949c31f851ed41b8/SonicForever_1.5.2_ModOnly.zip
+    sha256: 8db63c11bfb12cf465dd477735eca0137ffdc03c5618b64b2cc164cb6b157f79
+    strip-components: 0
+
+- name: launcher
+  buildsystem: simple
+  build-commands:
+    - install -Dm 755 sonic1forever.sh /app/bin/sonic1forever
+    - install -Dm 644 io.github.teamforeverdev.s1f.desktop -t /app/share/applications/
+
+  sources:
+  - type: file
+    path: sonic1forever.sh
+  - type: file
+    path: data/io.github.teamforeverdev.s1f.desktop
+
+- name: glfw
+  buildsystem: cmake-ninja
+  config-opts:
+  - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+  - -DBUILD_SHARED_LIBS:BOOL=ON
+  - -DGLFW_BUILD_WAYLAND:BOOL=ON
+  - -DGLFW_BUILD_DOCS:BOOL=OFF
+  sources:
+  - type: git
+    url: https://github.com/glfw/glfw.git
+    commit: d9d6f0f1f967807ffade6598ea9a631ebaf37a56 #3.5.1
+  cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig

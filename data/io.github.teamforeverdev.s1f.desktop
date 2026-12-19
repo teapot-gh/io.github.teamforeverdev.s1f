@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.5.2
+Type=Application
+
+Name=Sonic 1 Forever
+Comment=Sonic 1 Forever is a full game edit of the 2013 Sonic remaster.
+Categories=Game;ArcadeGame;
+
+Icon=input-gaming
+Exec=sonic1forever
+Terminal=false
