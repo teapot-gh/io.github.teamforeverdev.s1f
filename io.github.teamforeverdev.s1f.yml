@@ -20,13 +20,14 @@ modules:
 - name: sonic
   no-make-install: true
   build-options:
-    cxxflags: -Wp,-U_FORTIFY_SOURCE
+    cxxflags: -Wp,-U_FORTIFY_SOURCE #needed in all decomps apparently due to overflow bugs.
   buildsystem: cmake-ninja
   config-opts:
   - -DRETRO_DISABLE_PLUS=on
-  - -DRETRO_ACCEPT_OLD_SYNTAX=on
+  - -DRETRO_ACCEPT_OLD_SYNTAX=on #needed to run Forever 
   - -DRETRO_USE_DISCORD=off
   - -DRETRO_UPDATE_CHECKER=off
+  - -DRETRO_FORCE_CASE_INSENSITIVE=ON #apparently might be needed if mods assume case insensitivity or if user chooses to extract data folder.
   - -DCMAKE_BUILD_TYPE=RelWithDebInfo
   post-install:
   - install -Dp -m 755 "RSDKv4+" "/app/bin/RSDKv4+"
