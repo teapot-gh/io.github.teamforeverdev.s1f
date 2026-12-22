@@ -10,7 +10,6 @@ finish-args:
 - --socket=x11
 - --device=dri
 - --device=input
-- --env=SDL_VIDEODRIVER=x11
 
 modules:
 
@@ -59,7 +58,6 @@ modules:
   config-opts:
   - -DCMAKE_BUILD_TYPE=RelWithDebInfo
   - -DBUILD_SHARED_LIBS:BOOL=ON
-  - -DGLFW_BUILD_WAYLAND:BOOL=ON
   - -DGLFW_BUILD_DOCS:BOOL=OFF
   sources:
   - type: git
