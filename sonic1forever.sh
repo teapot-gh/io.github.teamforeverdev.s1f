@@ -2,21 +2,28 @@
 set -euo pipefail;
 
 mkdir -p "$XDG_DATA_HOME"
+timestamp_file="$XDG_DATA_HOME/timestamp.txt"
+touch "$timestamp_file"
 
 #detect if Mods are installed and synced
 if [ -d "$XDG_DATA_HOME/Mods" ]; then
   echo "Mods detected."
-  files_changed=$(find /app/share/SonicForever -mtime 1 | head -1)
-  if [ -z "$files_changed" ]; then
-    if rm -rf "$XDG_DATA_HOME/Mods" && cp -a "/app/share/SonicForever/Mods" "$XDG_DATA_HOME/Mods"; then
+  last_modified=$(ls -lrt --time-style=+%s /app/share/SonicForever | tail -1 | awk '{print $6}')
+  timestamp=$(cat "$timestamp_file")
+  if [[ $timestamp -ne $last_modified  ]]; then
+  	#purposely avoiding modconfig.ini here
+    if rm -rf "$XDG_DATA_HOME/Mods/Sonic Forever" && cp -a "/app/share/SonicForever/Mods/Sonic Forever" "$XDG_DATA_HOME/Mods/Sonic Forever"; then
         echo "Mods updated."
+        echo $last_modified > "$timestamp_file"
     else
         echo "Mods failed to update for some reason."
     fi
   fi
 else
-  if cp -r "/app/share/SonicForever/Mods" "$XDG_DATA_HOME/Mods"; then
+  if cp -a "/app/share/SonicForever/Mods" "$XDG_DATA_HOME/Mods"; then
     echo "Mods installed"
+    created=$(ls -lrt --time-style=+%s /app/share/SonicForever | tail -1 | awk '{print $6}')
+    echo $created > "$timestamp_file"
   else
     echo "Flatpak install is probably broken."
     exit 1
